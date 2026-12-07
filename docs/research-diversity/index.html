@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explore how research specialization and Shannon entropy affect SS14 technology prices."><title>Research Diversity · SS14</title><style>
+:root{color-scheme:light dark;--font-size-base:16px;--background:#f5f7fb;--foreground:#17243b;--muted:#e2e7ef;--muted-foreground:#526079;--card:#ffffff;--border:#c6cfdd;--primary:#203f70;--viz-series-1:#3267b7;--viz-series-2:#ba632b;--viz-series-3:#258370;--viz-series-4:#8958ba}
+@media(prefers-color-scheme:dark){:root{--background:#101723;--foreground:#edf2fb;--muted:#29364b;--muted-foreground:#b1bfd4;--card:#1a2638;--border:#40516a;--primary:#a9c8ff;--viz-series-1:#78acff;--viz-series-2:#f1aa70;--viz-series-3:#5bcab1;--viz-series-4:#ba93e6}}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:1rem/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:48px 24px}header{margin-bottom:12px}h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15;letter-spacing:-.035em;margin:10px 0 16px}p{margin:0}header>p:last-child{max-width:64ch;color:var(--muted-foreground)}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:600;color:var(--muted-foreground)}button,input{font:inherit}.viz-controls,.viz-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.btn{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--foreground);cursor:pointer;min-height:44px}.btn[aria-pressed=true]{background:var(--primary);color:var(--background);border-color:var(--primary)}.btn:hover{filter:brightness(.95)}:focus-visible{outline:3px solid var(--viz-series-1);outline-offset:4px}.form-label{display:block;font-weight:500}.form-label span{font-weight:400;color:var(--muted-foreground)}.form-range{display:block;width:100%;margin:12px 0;min-height:32px;accent-color:var(--viz-series-1)}.viz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.card{padding:22px;background:var(--card);border:1px solid var(--border);border-radius:14px}.viz-stat-value{font-size:2.3rem;font-weight:600;letter-spacing:-.03em}.tabular-nums{font-variant-numeric:tabular-nums}.text-muted{color:var(--muted-foreground)}.text-small{font-size:.875rem}.progress{height:12px;background:var(--muted);border-radius:4px;overflow:hidden}.progress-bar{height:100%;background:var(--viz-series-1);transition:width .18s}.notes{margin-top:32px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted-foreground)}.notes p{margin:12px 0}.notes summary{cursor:pointer;color:var(--foreground)}code{overflow-wrap:anywhere;font-size:.9em}a{color:var(--primary)}@media(max-width:440px){main{padding:28px 16px}.stage-label{align-items:flex-start}.form-label span{font-size:.875rem}}@media(prefers-reduced-motion:reduce){.progress-bar{transition:none}}
+</style></head><body><main><script>
+(()=>{let saved=null;try{saved=JSON.parse(localStorage.getItem('research-diversity-v1'))}catch{}window.openai={widgetState:saved,setWidgetState:async state=>{try{localStorage.setItem('research-diversity-v1',JSON.stringify(state))}catch{}}};})();
+</script><div id="research-diversity">
+  <header><p class="eyebrow">SS14 · Research economics</p><h1>Specialize or spread out?</h1><p>Give each discipline some research value. Watch how an even spread raises the price of your next technology.</p></header>
+  <div class="viz-controls presets" aria-label="Research examples">
+    <button class="btn" data-values="100,0,0,0">One discipline</button>
+    <button class="btn" data-values="50,50,0,0">Two equal</button>
+    <button class="btn" data-values="100,100,100,0">Three equal</button>
+    <button class="btn" data-values="100,100,100,100">Four equal</button>
+  </div>
+  <div class="inputs">
+    <label class="form-label" for="rd-a">Discipline A <span class="tabular-nums" data-value="0"></span><input class="form-range" id="rd-a" type="range" min="0" max="100" value="80"></label>
+    <label class="form-label" for="rd-b">Discipline B <span class="tabular-nums" data-value="1"></span><input class="form-range" id="rd-b" type="range" min="0" max="100" value="20"></label>
+    <label class="form-label" for="rd-c">Discipline C <span class="tabular-nums" data-value="2"></span><input class="form-range" id="rd-c" type="range" min="0" max="100" value="0"></label>
+    <label class="form-label" for="rd-d">Discipline D <span class="tabular-nums" data-value="3"></span><input class="form-range" id="rd-d" type="range" min="0" max="100" value="0"></label>
+  </div>
+  <div class="allocation" role="img" aria-label="Share of research value"><div></div><div></div><div></div><div></div></div>
+  <div class="shares text-small tabular-nums"></div>
+  <label class="form-label penalty-label" for="rd-max">Maximum price penalty <span id="rd-max-value" class="tabular-nums"></span><input class="form-range" id="rd-max" type="range" min="0" max="500" step="5" value="100"></label>
+  <div class="stages">
+    <div><div class="viz-row stage-label"><span>Normalized diversity</span><span id="rd-entropy" class="tabular-nums"></span></div><div class="progress" id="rd-h" role="progressbar" aria-label="Normalized diversity" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar"></div></div></div>
+    <div><div class="viz-row stage-label"><span>Penalty strength after fifth power</span><span id="rd-strength" class="tabular-nums"></span></div><div class="progress" id="rd-power" role="progressbar" aria-label="Penalty strength" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar"></div></div></div>
+  </div>
+  <div class="viz-grid" aria-live="polite">
+    <div class="card viz-stat"><div class="text-muted">Research price multiplier</div><div class="viz-stat-value tabular-nums" id="rd-result"></div><div class="text-small" id="rd-increase"></div></div>
+    <div class="card viz-stat"><div class="text-muted">Cost for 1,000 base points</div><div class="viz-stat-value tabular-nums" id="rd-cost"></div><div class="text-small">research points</div></div>
+  </div>
+</div>
+<style>
+#research-diversity { display:grid; gap:calc(var(--font-size-base) * 1); color:var(--foreground); }
+#research-diversity .inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--font-size-base) * 1);}
+#research-diversity label span {float:right;}
+#research-diversity .allocation {display:flex;height:32px;background:var(--muted);overflow:hidden;}
+#research-diversity .allocation div {transition:width 180ms ease;min-width:0;}
+#research-diversity .allocation div:nth-child(1) {background:var(--viz-series-1);}
+#research-diversity .allocation div:nth-child(2) {background:var(--viz-series-2);}
+#research-diversity .allocation div:nth-child(3) {background:var(--viz-series-3);}
+#research-diversity .allocation div:nth-child(4) {background:var(--viz-series-4);}
+#research-diversity .shares {display:flex;flex-wrap:wrap;gap:calc(var(--font-size-base) * 1);}
+#research-diversity .stages {display:grid;gap:calc(var(--font-size-base) * .75);}
+#research-diversity .stage-label {justify-content:space-between;margin-bottom:calc(var(--font-size-base) * .25);}
+@media(max-width:440px) {#research-diversity .inputs {grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce) {#research-diversity .allocation div {transition:none;}}
+</style>
+<script>
+(() => {
+ const root=document.getElementById('research-diversity');
+ const sliders=[...root.querySelectorAll('.inputs input')];
+ const max=root.querySelector('#rd-max');
+ const labels=['A','B','C','D'];
+ function render() {
+  const values=sliders.map(x=>Number(x.value)), total=values.reduce((a,b)=>a+b,0);
+  const shares=values.map(v=>total?v/total:0);
+  const h=total?Math.min(1,Math.max(0,-shares.reduce((s,p)=>s+(p>0?p*Math.log(p):0),0)/Math.log(4))):0;
+  const power=h**5, multiplier=1+Number(max.value)/100*power;
+  sliders.forEach((input,i)=>{root.querySelector('[data-value="'+i+'"]').textContent=values[i]+' value';});
+  [...root.querySelectorAll('.allocation div')].forEach((el,i)=>el.style.width=100*shares[i]+'%');
+  root.querySelector('.allocation').setAttribute('aria-label',total?'Research shares: '+shares.map((p,i)=>labels[i]+' '+(100*p).toFixed(1)+'%').join(', '):'No research value');
+  root.querySelector('.shares').textContent=shares.map((p,i)=>labels[i]+': '+(p*100).toFixed(1)+'%').join('   ·   ');
+  root.querySelector('#rd-max-value').textContent='+'+max.value+'%';
+  root.querySelector('#rd-entropy').textContent=(100*h).toFixed(1)+'%';
+  root.querySelector('#rd-strength').textContent=(100*power).toFixed(2)+'%';
+  [['#rd-h',h],['#rd-power',power]].forEach(([id,v])=>{const el=root.querySelector(id);el.setAttribute('aria-valuenow',(100*v).toFixed(2));el.querySelector('.progress-bar').style.width=100*v+'%';});
+  root.querySelector('#rd-result').textContent=multiplier.toFixed(3)+'×';
+  root.querySelector('#rd-increase').textContent='+'+((multiplier-1)*100).toFixed(2)+'% price';
+  root.querySelector('#rd-cost').textContent=(1000*multiplier).toLocaleString(undefined,{maximumFractionDigits:1});
+  root.querySelectorAll('[data-values]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.values===values.join(','))));
+ }
+ function save() {if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{disciplineValues:sliders.map(x=>Number(x.value)),maxDiversityPenalty:Number(max.value)/100},privateContent:null}).catch(()=>{});}
+ function restore(state) {const s=state?.modelContent;if(s&&Array.isArray(s.disciplineValues)&&s.disciplineValues.length===4){sliders.forEach((el,i)=>{const n=Number(s.disciplineValues[i]);el.value=Number.isFinite(n)?Math.max(0,Math.min(100,n)):0;});if(Number.isFinite(s.maxDiversityPenalty))max.value=Math.max(0,Math.min(300,s.maxDiversityPenalty*100));}render();}
+ root.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{render();save();}));
+ root.querySelectorAll('[data-values]').forEach(btn=>btn.addEventListener('click',()=>{btn.dataset.values.split(',').forEach((v,i)=>sliders[i].value=v);render();save();}));
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState);});
+ restore(window.openai?.widgetState);
+})();
+</script>
+<section class="notes" aria-label="How research pricing works"><p>The sliders represent the sum of research diversity values in each discipline, rather than the number of technologies. Only their proportions matter: 10 / 10 / 0 / 0 has the same multiplier as 100 / 100 / 0 / 0.</p><p>A specialist pays the base price. Four equally developed disciplines receive the full configured penalty. The fifth power keeps the penalty mild until research is widely spread.</p><details><summary>Show the calculation</summary><p><code>p = discipline value / total value<br>diversity = −Σ(p × ln(p)) / ln(4)<br>price multiplier = 1 + maximum penalty × diversity⁵</code></p><p>Zero shares contribute zero entropy. With no research value, the multiplier is 1. The default maximum penalty here is 100% for illustration; adjust it to match your server.</p></details></section></main></body></html>
